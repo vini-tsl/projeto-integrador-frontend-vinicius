@@ -11,16 +11,6 @@
 <body>
 
     <!-- Header Principal (sticky) -->
-    <!--
-        Diagnóstico de empilhamento (Aula 08):
-        O dropdown (.submenu) é filho do <header>. O header tem position: sticky
-        + z-index: 1000, o que cria um contexto de empilhamento próprio: o submenu
-        fica acima do conteúdo porque o header inteiro fica acima das seções.
-        Os .media-card ganham transform no :hover, o que também cria um contexto
-        de empilhamento; sem o z-index do header, eles poderiam cobrir o dropdown.
-        A correção foi dar z-index ao header (o contexto certo), e não aumentar
-        valores aleatoriamente.
-    -->
     <header class="header">
         <div class="container nav-container">
             <a href="index.html" class="logo">Neo<span>Gym</span></a>
