@@ -23,15 +23,22 @@ O **NeoGym** é uma aplicação web voltada para a apresentação e pré-matríc
 ```text
 NeoGym/
 ├── assets/
-│   ├── css/
-│   │   └── style.css
 │   ├── images/
-│   │   └── logo.png
-│   └── js/
-├── .gitignore
+│   │   └── thumb-agachamento.png
+│   ├── js/
+│   │   ├── interacoes.js
+│   │   └── logica.js
+│   ├── media/
+│   │   ├── agachamento.mp4 / agachamento.webm
+│   │   └── respiracao-guiada.mp3 / respiracao-guiada.ogg
+│   └── styles/
+│       ├── resets.css
+│       └── style.css
 ├── index.html
 └── README.md
 ```
+
+O formulário valida os campos no navegador e informa que a pré-matrícula é demonstrativa: sem um servidor, os dados não são enviados nem armazenados. O menu móvel possui controle por botão, teclado e estado acessível. O relatório da Aula 09 abre em um modal acessível com todas as turmas, consulta de vagas e resumo, sem `prompt` ou `alert`.
 ## Avaliacao 
 02/09/2026 - avalicação em pares - Lucas Matheus - Vinicius
 ### Aula 03, HTML5, semântica e formulários

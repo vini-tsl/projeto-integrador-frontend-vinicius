@@ -4,17 +4,15 @@
 ==========================================================
 
  TEMA:          turmas de uma academia (musculação, spinning, yoga etc.)
- ENTRADA:       ocupação mínima (0 a 100) digitada com prompt, e depois
-                nomes de turmas para consulta, até digitar "sair"
+ ENTRADA:       busca acessível por nome da turma no modal
  PROCESSAMENTO: calcular a ocupação de cada turma, classificar em faixas
                 (Lotada / Últimas vagas / Disponível), indicar a sala por
                 modalidade e resumir o conjunto
- SAÍDA:         frases no console (template literal), relatório com
-                console.table e um resumo final
+ SAÍDA:         tabela e resumo no modal, além de console.table para a atividade
 
  PSEUDOCÓDIGO:
    1. Declarar o array de turmas
-   2. Pedir a ocupação mínima e validar (null, vazio, NaN, faixa)
+    2. Ler os dados de cada turma e calcular ocupação
    3. Para cada turma:
         calcular ocupação = inscritos / vagas * 100
         classificar em faixa (if / else if / else)
@@ -22,7 +20,7 @@
         atualizar contador de lotadas, acumulador de vagas livres
         e a maior turma (máximo)
    4. Mostrar o relatório com console.table e o resumo
-   5. Enquanto o usuário não digitar "sair", buscar a turma digitada
+  5. Consultar turmas pelo campo de busca e exibir vagas sem alert
 
  TESTE DE MESA (3 primeiras voltas do for...of principal)
  ---------------------------------------------------------------------
@@ -35,7 +33,6 @@
  (conferir com as 3 primeiras linhas que o console.log mostra)
 */
 
-// ---------- 1. DADOS ----------
 const turmas = [
   { nome: "Musculação Manhã",  modalidade: "musculacao",  vagas: 40, inscritos: 38 },
   { nome: "Spinning Noite",    modalidade: "spinning",    vagas: 20, inscritos: 20 },
@@ -44,37 +41,6 @@ const turmas = [
   { nome: "Crossfit Noite",    modalidade: "crossfit",    vagas: 30, inscritos: 9 },
   { nome: "Alongamento Tarde", modalidade: "alongamento", vagas: 10, inscritos: 5 }
 ];
-
-// ---------- 2. ENTRADA COM CONVERSÃO E VALIDAÇÃO ----------
-function lerOcupacaoMinima() {
-  const resposta = prompt("Ocupação mínima (0 a 100) para listar no relatório:");
-
-  // Cancelar devolve null
-  if (resposta === null) {
-    alert("Entrada cancelada. Usando 0 (todas as turmas).");
-    return 0;
-  }
-
-  // Number("") vira 0, então o vazio precisa ser testado antes
-  if (resposta.trim() === "") {
-    alert("Nenhum valor digitado. Usando 0 (todas as turmas).");
-    return 0;
-  }
-
-  const numero = Number(resposta);
-
-  if (Number.isNaN(numero)) {
-    alert("Digite apenas números. Usando 0 (todas as turmas).");
-    return 0;
-  }
-
-  if (numero < 0 || numero > 100) {
-    alert("O valor deve estar entre 0 e 100. Usando 0 (todas as turmas).");
-    return 0;
-  }
-
-  return numero;
-}
 
 // ---------- 3. CLASSIFICAÇÃO (if / else if / else) ----------
 // A ordem importa: do maior limite para o menor.
@@ -122,73 +88,133 @@ function normalizar(texto) {
   return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
-// ---------- 5. PROCESSAMENTO PRINCIPAL ----------
-const ocupacaoMinima = lerOcupacaoMinima();
+const modalRelatorio = document.querySelector("#modal-relatorio");
+const botaoAbrirRelatorio = document.querySelector("#gerar-relatorio");
+const botaoFecharRelatorio = document.querySelector("#fechar-relatorio");
+const buscaTurma = document.querySelector("#busca-turma");
+const linhasRelatorio = document.querySelector("#linhas-relatorio");
+const resumoRelatorio = document.querySelector("#resumo-relatorio");
+const resultadoBusca = document.querySelector("#resultado-busca");
 
-let lotadas = 0;                 // contador
-let vagasLivres = 0;             // acumulador
-let maiorTurma = turmas[0];      // máximo (maior nº de inscritos)
-const relatorio = [];
+function atualizarRelatorio() {
+  if (
+    !(linhasRelatorio instanceof HTMLTableSectionElement) ||
+    !(resumoRelatorio instanceof HTMLParagraphElement)
+  ) return;
 
-for (const turma of turmas) {
-  const ocupacao = Math.round((turma.inscritos / turma.vagas) * 100);
-  const situacao = classificarOcupacao(ocupacao);
-  const sala = salaDaModalidade(turma.modalidade);
-
-  if (situacao === "Lotada") {
-    lotadas++;
-  }
-
-  vagasLivres += turma.vagas - turma.inscritos;
-
-  if (turma.inscritos > maiorTurma.inscritos) {
-    maiorTurma = turma;
-  }
-
-  if (ocupacao >= ocupacaoMinima) {
-    relatorio.push({
-      turma: turma.nome,
-      ocupacao: `${ocupacao}%`,
-      situacao: situacao,
-      sala: sala
-    });
-  }
-
-  console.log(`${turma.nome}: ${ocupacao}% (${situacao}) - ${sala}`);
-}
-
-// ---------- 6. SAÍDA ----------
-console.log(`Turmas com ocupação a partir de ${ocupacaoMinima}%:`);
-console.table(relatorio);
-
-console.log(
-  `Resumo: ${lotadas} turma(s) lotada(s), ${vagasLivres} vaga(s) livre(s) no total. ` +
-  `Maior turma: ${maiorTurma.nome} com ${maiorTurma.inscritos} inscritos.`
-);
-
-// ---------- 7. WHILE com palavra de saída ----------
-let comando = prompt('Digite o nome de uma turma para consultar (ou "sair"):');
-
-while (comando !== null && comando.trim().toLowerCase() !== "sair") {
-  const busca = normalizar(comando.trim());
-  let encontrada = null;
+  // ---------- 5. PROCESSAMENTO PRINCIPAL ----------
+  let lotadas = 0;
+  let vagasLivres = 0;
+  let maiorTurma = turmas[0];
+  const relatorio = [];
 
   for (const turma of turmas) {
-    if (normalizar(turma.nome).includes(busca) && busca !== "") {
-      encontrada = turma;
-      break;
+    const ocupacao = Math.round((turma.inscritos / turma.vagas) * 100);
+    const situacao = classificarOcupacao(ocupacao);
+    const sala = salaDaModalidade(turma.modalidade);
+
+    if (situacao === "Lotada") lotadas++;
+    vagasLivres += turma.vagas - turma.inscritos;
+
+    if (turma.inscritos > maiorTurma.inscritos) {
+      maiorTurma = turma;
     }
+
+    relatorio.push({ turma, ocupacao, situacao, sala });
   }
 
-  if (encontrada === null) {
-    alert(`Nenhuma turma encontrada para "${comando}".`);
-  } else {
-    const livres = encontrada.vagas - encontrada.inscritos;
-    alert(`${encontrada.nome}: ${livres} vaga(s) livre(s) de ${encontrada.vagas}.`);
+  linhasRelatorio.replaceChildren();
+
+  for (const item of relatorio) {
+    const linha = document.createElement("tr");
+    const valores = [
+      item.turma.nome,
+      `${item.turma.inscritos}/${item.turma.vagas}`,
+      item.situacao,
+      item.sala
+    ];
+
+    for (const valor of valores) {
+      const celula = document.createElement("td");
+      celula.textContent = valor;
+      linha.append(celula);
+    }
+
+    linhasRelatorio.append(linha);
   }
 
-  // A condição é atualizada DENTRO do laço (evita loop infinito)
-  comando = prompt('Digite o nome de uma turma para consultar (ou "sair"):');
+  if (relatorio.length === 0) {
+    const linha = document.createElement("tr");
+    const celula = document.createElement("td");
+    celula.colSpan = 4;
+    celula.textContent = "Nenhuma turma disponível no momento.";
+    linha.append(celula);
+    linhasRelatorio.append(linha);
+  }
+
+  resumoRelatorio.textContent =
+    `${lotadas} turma(s) lotada(s) · ${vagasLivres} vaga(s) livre(s) no total · ` +
+    `Maior turma: ${maiorTurma.nome} (${maiorTurma.inscritos} inscritos).`;
+
+  // Mantém a saída didática no console, além do relatório visual no modal.
+  console.log("Relatório completo de turmas:");
+  console.table(relatorio.map(({ turma, situacao, sala }) => ({
+    turma: turma.nome,
+    inscritosVagas: `${turma.inscritos}/${turma.vagas}`,
+    situacao,
+    sala
+  })));
+  console.log(resumoRelatorio.textContent);
 }
 
-console.log("Consulta encerrada.");
+function consultarTurma() {
+  if (
+    !(buscaTurma instanceof HTMLInputElement) ||
+    !(resultadoBusca instanceof HTMLParagraphElement)
+  ) return;
+
+  const termo = normalizar(buscaTurma.value.trim());
+  if (!termo) {
+    resultadoBusca.textContent = "Digite o nome de uma turma para consultar as vagas.";
+    return;
+  }
+
+  const encontrada = turmas.find((turma) => normalizar(turma.nome).includes(termo));
+
+  if (!encontrada) {
+    resultadoBusca.textContent = `Nenhuma turma encontrada para “${buscaTurma.value.trim()}”.`;
+    return;
+  }
+
+  const livres = encontrada.vagas - encontrada.inscritos;
+  resultadoBusca.textContent =
+    `${encontrada.nome}: ${livres} vaga(s) livre(s) de ${encontrada.vagas}.`;
+}
+
+botaoAbrirRelatorio?.addEventListener("click", () => {
+  if (!(modalRelatorio instanceof HTMLDialogElement)) return;
+
+  atualizarRelatorio();
+  modalRelatorio.showModal();
+  buscaTurma?.focus();
+});
+
+botaoFecharRelatorio?.addEventListener("click", () => {
+  if (modalRelatorio instanceof HTMLDialogElement) modalRelatorio.close();
+});
+
+modalRelatorio?.addEventListener("click", (event) => {
+  if (event.target === modalRelatorio) modalRelatorio.close();
+});
+
+modalRelatorio?.addEventListener("cancel", () => {
+  if (modalRelatorio instanceof HTMLDialogElement) modalRelatorio.close();
+});
+
+modalRelatorio?.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && modalRelatorio instanceof HTMLDialogElement) {
+    modalRelatorio.close();
+  }
+});
+
+buscaTurma?.addEventListener("input", consultarTurma);

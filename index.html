@@ -10,12 +10,14 @@
 </head>
 <body>
 
+    <a class="skip-link" href="#main-content">Pular para o conteúdo principal</a>
+
     <!-- Header Principal (sticky) -->
     <header class="header">
         <div class="container nav-container">
             <a href="index.html" class="logo">Neo<span>Gym</span></a>
 
-            <!-- Botão hambúrguer: apenas estrutura (sem clique ainda) -->
+            <!-- Menu responsivo acessível por teclado e leitor de tela -->
             <button type="button" class="menu-toggle" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="menu-principal">
                 <span></span>
                 <span></span>
@@ -89,6 +91,11 @@
         <section id="treinos" class="section">
             <div class="container">
                 <h2 class="section-title">Programas Recomendados</h2>
+                <p class="section-description">Explore as turmas disponíveis e confira a ocupação atual.</p>
+                <div class="report-action">
+                    <button type="button" class="btn btn-primary" id="gerar-relatorio">Ver relatório de turmas</button>
+                    <p>Consulte a ocupação de todas as turmas e pesquise vagas disponíveis sem sair da página.</p>
+                </div>
                 <div class="table-wrapper">
                     <table>
                         <caption>Planos de Treino Disponíveis no NeoGym</caption>
@@ -204,6 +211,8 @@
                         </button>
                     </div>
 
+                    <p class="form-status" id="form-status" role="status" aria-live="polite" hidden></p>
+
                 </form>
             </div>
         </section>
@@ -248,6 +257,44 @@
         </section>
     </main>
 
+    <dialog class="report-dialog" id="modal-relatorio" aria-labelledby="titulo-relatorio">
+        <div class="report-dialog-header">
+            <div>
+                <p class="eyebrow">NEOGYM · AGENDA DE TREINOS</p>
+                <h2 id="titulo-relatorio">Relatório de turmas</h2>
+            </div>
+            <button type="button" class="dialog-close" id="fechar-relatorio" aria-label="Fechar relatório">&times;</button>
+        </div>
+
+        <p class="dialog-description">Confira a ocupação atual e encontre a turma ideal para sua rotina.</p>
+
+        <div class="report-controls">
+            <div class="form-group">
+                <label for="busca-turma">Consultar modalidade</label>
+                <input type="search" id="busca-turma" placeholder="Ex.: Yoga, Spinning..." autocomplete="off">
+            </div>
+        </div>
+
+        <p class="search-result" id="resultado-busca" role="status" aria-live="polite">Digite o nome de uma turma para consultar as vagas.</p>
+
+        <div class="table-wrapper report-table-wrapper">
+            <table>
+                <caption>Inscritos, vagas e disponibilidade das turmas</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Turma</th>
+                        <th scope="col">Inscritos / vagas</th>
+                        <th scope="col">Situação</th>
+                        <th scope="col">Sala</th>
+                    </tr>
+                </thead>
+                <tbody id="linhas-relatorio"></tbody>
+            </table>
+        </div>
+
+        <p class="report-summary" id="resumo-relatorio"></p>
+    </dialog>
+
     <!-- Rodapé Semântico -->
     <footer class="footer">
         <div class="container">
@@ -256,6 +303,7 @@
     </footer>
 
     <!-- Aula 09: lógica em JavaScript (relatório de turmas, veja o Console) -->
+    <script src="assets/js/interacoes.js" defer></script>
     <script src="assets/js/logica.js" defer></script>
 </body>
 </html>
